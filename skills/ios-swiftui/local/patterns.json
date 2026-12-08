@@ -1,7 +1,7 @@
 {
   "stack": "ios/swiftui",
   "schema_version": "1.0.0",
-  "catalog_revision": "0.8.0",
+  "catalog_revision": "0.8.1",
   "cache_ttl_seconds": 3600,
   "patterns": [
     {
@@ -299,7 +299,7 @@
       "title": "Link",
       "pattern_type": "component",
       "status": "beta",
-      "latest_version": "0.1.2",
+      "latest_version": "0.1.3",
       "summary": "SwiftUI Link that opens a URL or web view, exposing the link trait (with the redundant button trait removed) so VoiceOver signals that activating it leaves the app.",
       "aliases": [
         "hyperlink",
@@ -340,7 +340,7 @@
       "title": "Inline Link",
       "pattern_type": "component",
       "status": "beta",
-      "latest_version": "0.1.2",
+      "latest_version": "0.1.3",
       "summary": "A hyperlink embedded in a run of Text via an AttributedString .link run (preferred) or Markdown, reachable through the VoiceOver Links rotor but non-operable under Full Keyboard Access and Voice Control because of Apple platform defects.",
       "aliases": [
         "inline link",
