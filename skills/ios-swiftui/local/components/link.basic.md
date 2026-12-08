@@ -3,7 +3,7 @@ id: link.basic
 title: Link
 stack: ios/swiftui
 status: beta
-latest_version: 0.1.2
+latest_version: 0.1.3
 tags: [link, url, hyperlink, external, navigation]
 aliases: [hyperlink, url link, external link, Link, web link, open url]
 summary: SwiftUI Link that opens a URL or web view, exposing the link trait (with the redundant button trait removed) so VoiceOver signals that activating it leaves the app.
@@ -53,22 +53,28 @@ import SwiftUI
 struct LinkExamples: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Link("View Weekly Ad", destination: URL(string: "https://www.example.com/weekly-ad")!)
-                .accessibilityRemoveTraits(.isButton)
+            if let weeklyAd = URL(string: "https://www.example.com/weekly-ad") {
+                Link("View Weekly Ad", destination: weeklyAd)
+                    .accessibilityRemoveTraits(.isButton)
+            }
 
             HStack(spacing: 4) {
                 Text("Questions? Read our")
-                Link(destination: URL(string: "https://www.example.com/help")!) {
-                    Text("Help Center")
-                        .underline()
+                if let help = URL(string: "https://www.example.com/help") {
+                    Link(destination: help) {
+                        Text("Help Center")
+                            .underline()
+                    }
+                    .accessibilityRemoveTraits(.isButton)
+                }
+            }
+
+            if let privacy = URL(string: "https://www.example.com/privacy") {
+                Link(destination: privacy) {
+                    Label("Privacy Policy", systemImage: "lock.shield")
                 }
                 .accessibilityRemoveTraits(.isButton)
             }
-
-            Link(destination: URL(string: "https://www.example.com/privacy")!) {
-                Label("Privacy Policy", systemImage: "lock.shield")
-            }
-            .accessibilityRemoveTraits(.isButton)
         }
     }
 }
