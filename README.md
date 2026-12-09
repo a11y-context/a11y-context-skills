@@ -14,6 +14,7 @@ Installable AI coding assistant skills for the [A11y Context](https://a11y-conte
 | Android / Compose | `a11y-context-android-compose-local` | Reads a bundled copy of the corpus from disk — fully offline |
 | iOS / SwiftUI | `a11y-context-ios-swiftui-http` | Fetches corpus from the public docs site at generation time |
 | iOS / SwiftUI | `a11y-context-ios-swiftui-local` | Reads a bundled copy of the corpus from disk — fully offline |
+| Android | `a11y-context-android-verify` | Reads no corpus; checks a screen on a device ([Verification skill](#verification-skill)) |
 
 Each platform also ships `-mcp` and `-rag` variants for those retrieval paths; see the corpus docs for when either is the right choice.
 
@@ -70,6 +71,25 @@ Add a toast notification that confirms when an item is saved.
 
 The agent should retrieve the toast pattern before writing code. Expected behavior in the output: the live region container is mounted at all times, the message is announced via `role="status"`, focus does not move to the toast, and the toast auto-dismisses with the region cleared.
 
+## Verification skill
+
+`a11y-context-android-verify` checks on a connected Android device or emulator what TalkBack or VoiceView exposes and speaks: the accessibility tree from `uiautomator dump`, TalkBack's speech log, and what to ask a person to listen for where the reader logs nothing. It covers Jetpack Compose and View/XML, on phones, tablets, Android TV, Google TV, and Fire TV.
+
+It reads no patterns and writes no code, so it has no retrieval variants. Use it alongside a pattern skill, not instead of one. Download it from the corpus site's downloads page, or install it from a clone:
+
+```bash
+cp -r a11y-context-skills/skills/android/verify \
+      <your-project>/.claude/skills/a11y-context-android-verify
+```
+
+To check the install, connect a device with TalkBack on and run:
+
+```
+Check what TalkBack says on the focused item.
+```
+
+The agent should identify the device and screen reader before running any command that interferes with it, read the utterance from TalkBack's log, and say how each finding was checked.
+
 ## Repository layout
 
 ```
@@ -91,6 +111,8 @@ skills/
       a11y-context.config.json
   android-compose/
     local/ http/ mcp/ rag/     ← same four variants, Compose patterns
+  android/
+    verify/                    ← on-device screen reader verification, Compose and Views, phone and TV
   ios-swiftui/
     local/ http/ mcp/ rag/     ← same four variants, SwiftUI patterns
 ```
