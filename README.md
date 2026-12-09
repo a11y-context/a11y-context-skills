@@ -12,10 +12,12 @@ Installable AI coding assistant skills for the [A11y Context](https://a11y-conte
 | Web / React | `a11y-context-web-react-local` | Reads a bundled copy of the corpus from disk — fully offline |
 | Android / Compose | `a11y-context-android-compose-http` | Fetches corpus from the public docs site at generation time |
 | Android / Compose | `a11y-context-android-compose-local` | Reads a bundled copy of the corpus from disk — fully offline |
+| Android TV / Compose | `a11y-context-android-compose-tv-http` | Fetches TV component patterns from the public docs site; TV Foundations are bundled |
+| Android TV / Compose | `a11y-context-android-compose-tv-local` | Reads a bundled copy of the TV corpus from disk — fully offline |
 | iOS / SwiftUI | `a11y-context-ios-swiftui-http` | Fetches corpus from the public docs site at generation time |
 | iOS / SwiftUI | `a11y-context-ios-swiftui-local` | Reads a bundled copy of the corpus from disk — fully offline |
 
-Each platform also ships `-mcp` and `-rag` variants for those retrieval paths; see the corpus docs for when either is the right choice.
+Each platform also ships `-mcp` and `-rag` variants for those retrieval paths, except Android TV, whose stack has no component patterns yet; see the corpus docs for when either is the right choice.
 
 **Stacks are not interchangeable.** A Compose skill retrieves Compose patterns, and nothing in them translates to React — the semantics layer, the component names, and the failure modes are all different. Install the skill for the UI you are actually writing.
 
@@ -91,6 +93,8 @@ skills/
       a11y-context.config.json
   android-compose/
     local/ http/ mcp/ rag/     ← same four variants, Compose patterns
+  android-compose-tv/
+    local/ http/               ← Compose for TV: TV Foundations plus the phone Foundations they keep
   ios-swiftui/
     local/ http/ mcp/ rag/     ← same four variants, SwiftUI patterns
 ```
