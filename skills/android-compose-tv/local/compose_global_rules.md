@@ -19,7 +19,7 @@ apply_policy:
 
 The cross-cutting accessibility rules that apply across most Jetpack Compose work, independent of any single component. Each rule is a best practice an AI applies while authoring Compose code. Component patterns reference these rules rather than restating them.
 
-These rules cover Android phones and tablets. On Android TV, Google TV, and Fire TV, navigation is by remote and both screen readers follow D-pad focus, so code that runs only on a TV follows the `android/compose-tv` Foundations instead, which say which of these rules still hold there. Code in a module that the TV build also uses follows these rules, and the TV rules as well wherever the two differ.
+These rules cover Android phones and tablets. On Android TV, Google TV, and Fire TV, navigation is by remote and both screen readers follow D-pad focus, so code that runs only on a TV follows the `android/compose-tv` Foundations instead, which say which of these rules still hold there. Code in a module that the TV build also uses must be correct on both builds; the `android/compose-tv` Foundations say how to combine the two rule sets there.
 
 Verification (audits, contrast measurement, on-device and human review) is a QA concern and lives in the QA layer, not here.
 

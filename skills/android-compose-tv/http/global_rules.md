@@ -19,7 +19,7 @@ apply_policy:
 
 The cross-cutting accessibility rules for Jetpack Compose code that runs on a TV: Android TV, Google TV, and Fire TV. A TV is driven by a remote, and its two screen readers, TalkBack on Android TV and Google TV and Amazon VoiceView on Fire TV, both move with D-pad input focus rather than with swipe gestures. That one difference changes which phone rules hold, so these rules start from the `android/compose` Foundations and say where a TV departs from them.
 
-Code in a module that both the phone and the TV build use follows the `android/compose` Foundations, and these rules as well wherever the two differ.
+Code in a module that both the phone and the TV build use must be correct on both. Apply these rules where they add to the `android/compose` Foundations, and keep a phone requirement that does no harm on a TV, such as the touch target size. Where a TV rule contradicts a phone rule, as the state in the label does, decide per device at runtime, for example from the UI mode (`Configuration.UI_MODE_TYPE_TELEVISION`), rather than applying either rule to both builds.
 
 Verification (audits, contrast measurement, on-device and human review) is a QA concern and lives in the QA layer, not here.
 
@@ -80,15 +80,14 @@ id: tv.state-in-label
 scope: [component]
 ```
 
-Replaces the `global.state-description` rule to keep state out of the name.
+Replaces the `global.state-description` rule to keep state out of the name, and the `stateDescription` that `global.custom-control-semantics` asks of a toggle-like control.
 
 ### Must Haves
 - Put a control's or an item's current state, such as selected, current, playing, or a progress amount in words, in its `contentDescription` or merged label, after the name: `"Subtitles, English, selected"`.
-- Use `stateDescription` only in addition to the label, never as the only place the state is said. VoiceView does not read `stateDescription` on Fire OS 6 and 7 (API 25 and 28), where Compose and AndroidX store it in a node extra that VoiceView never reads.
 
 ### Don'ts
-- Do not move state out of the label into `stateDescription` alone on any surface that ships to Fire TV. On those devices the state is silent.
-- Do not say the state twice. When the label carries it, do not also set a `stateDescription` that TalkBack will append.
+- Do not move state out of the label into `stateDescription` on any surface that ships to Fire TV. VoiceView does not read `stateDescription` on Fire OS 6 and 7 (API 25 and 28), where Compose and AndroidX store it in a node extra that VoiceView never reads, so on those devices the state is silent.
+- Do not say the state twice. When the label carries it, do not also set a `stateDescription` that TalkBack will append. A `selectable` or `toggleable` modifier placed before `clearAndSetSemantics` still reports its state, which TalkBack also appends after the label.
 
 ## Childless Roles
 
@@ -100,7 +99,7 @@ scope: [component]
 Extends the `global.merge-semantics` rule on childless nodes.
 
 ### Must Haves
-- Make every focusable tile or row that must announce a role childless, with `Modifier.clearAndSetSemantics { role = Role.Button; contentDescription = "..." }` placed after its `clickable` or `focusable` modifier.
+- Make every focusable tile or row that must announce a role childless, with `Modifier.clearAndSetSemantics { role = Role.Button; contentDescription = "..." }` placed after its `clickable` modifier, so the node keeps the click action `tv.activation` requires.
 - Carry everything the tile draws, such as badges and status text, in that label, since clearing the children removes their text.
 
 ### Don'ts
@@ -137,7 +136,7 @@ Replaces the `global.collection-semantics` rule against hand-built positions, fo
 - Keep `collectionInfo` on the container, so the reader still says the collection's size when focus enters it.
 
 ### Don'ts
-- Do not count items that are not on screen or not focusable. A row whose collapsed state hides some items reports a position against what the user can reach.
+- Do not count items the user cannot reach, such as items a collapsed state hides or items that cannot take focus. Items scrolled out of view still count: in a row of twelve tiles, the third is `"3 of 12"` whichever tiles are on screen.
 
 ## Screen and Pane Names
 
@@ -163,7 +162,7 @@ scope: [layout]
 ```
 
 ### Must Haves
-- When D-pad focus moves to an item that was entirely off screen before the move, such as the first tile of the next row below the screen edge, confirm on the following frames that the screen reader's focus followed it, and move accessibility focus to the item if it did not. Compose UI 1.12 sends the focus event only for nodes that were present in the previous accessibility snapshot, and fully off-screen nodes are left out of it, so an item that scrolls in and takes focus in the same frame produces no focus event and TalkBack stays on the previous item.
+- When D-pad focus moves to an item that was entirely off screen before the move, such as the first tile of the next row below the screen edge, confirm on the following frames that the screen reader's focus followed it, and move accessibility focus to the item if it did not, by performing `AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS` on the item's virtual node, whose id is its semantics node id, through the host view's `AccessibilityNodeProvider`. Compose has no public API that moves the screen reader's focus, and neither `FocusRequester` nor `Modifier.semantics { focused = true }` moves it. Compose UI 1.12 sends the focus event only for nodes that were present in the previous accessibility snapshot, and fully off-screen nodes are left out of it, so an item that scrolls in and takes focus in the same frame produces no focus event and TalkBack stays on the previous item.
 
 ### Don'ts
 - Do not hide items that scroll out of view with `Modifier.clearAndSetSemantics { }` to avoid stale focus. Removing them from the tree makes every move back to them hit the same missing focus event.

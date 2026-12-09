@@ -29,7 +29,7 @@ This corpus covers Android phones and tablets. It does not cover Android TV, Goo
 
 **If the file targets TV,** do not apply this skill's patterns to it. Use the `a11y-context-android-compose-tv-*` skill for that file instead. If no TV skill is installed, do the work using the codebase's existing TV accessibility conventions, and say once: "This code targets Android TV or Fire TV. This skill covers phones and tablets, and no A11y Context TV skill is installed, so I followed the codebase's existing TV accessibility conventions here."
 
-**If the file is in a shared module that the TV build also uses,** apply patterns as usual. If an `a11y-context-android-compose-tv-*` skill is installed, apply its TV rules as well wherever they differ. Otherwise add one line: "This change also ships in the TV build and was not checked against TV behavior."
+**If the file is in a shared module that the TV build also uses,** apply patterns as usual. If an `a11y-context-android-compose-tv-*` skill is installed, combine its TV rules with these as its TV Foundations say for shared modules. Otherwise add one line: "This change also ships in the TV build and was not checked against TV behavior."
 
 **Otherwise,** continue with the steps below.
 

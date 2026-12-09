@@ -1,6 +1,6 @@
 ---
 name: a11y-context-android-compose-tv-local
-description: Apply accessibility rules to Jetpack Compose UI on Android TV, Google TV, and Fire TV. Use whenever generating, building, modifying, or refactoring composables or screens that run on a TV and are driven by a remote or D-pad, including rows of tiles, grids, side navigation, settings panes, player controls, and dialogs, in a TV module or source set (compose-tv, tv, leanback, Fire TV). Do not use for phone or tablet UI, which the a11y-context-android-compose-* skills cover, or for ViewModels, repositories, data classes, dependency injection, network clients, or test helpers.
+description: Apply accessibility rules to Jetpack Compose UI on Android TV, Google TV, and Fire TV. Use whenever generating, building, modifying, or refactoring composables or screens that run on a TV and are driven by a remote or D-pad, including rows of tiles, grids, side navigation, settings panes, player controls, and dialogs, in a TV module or source set (compose-tv, tv, leanback, Fire TV). Do not use for phone or tablet UI, which the a11y-context-android-compose-<http|local|mcp|rag> skills cover, or for ViewModels, repositories, data classes, dependency injection, network clients, or test helpers.
 user-invocable: true
 allowed-tools: Read
 ---
@@ -27,9 +27,9 @@ This corpus covers Jetpack Compose on Android TV, Google TV, and Fire TV, where 
 
 **If the file targets TV,** continue with the steps below.
 
-**If the file is in a shared module that the TV build also uses,** apply the `a11y-context-android-compose-*` skill to it, then apply these TV rules wherever the two differ, and say once: "This change also ships in the TV build, so I applied the TV rules where they differ from the phone rules."
+**If the file is in a shared module that the TV build also uses,** apply the installed `a11y-context-android-compose-<http|local|mcp|rag>` skill to it, or, if none is installed, the phone Foundations bundled with this skill in `compose_global_rules.md`. Then combine the two rule sets as the opening of `global_rules.md` says: keep each phone requirement that does no harm on a TV, and where a TV rule contradicts a phone rule, decide per device at runtime rather than applying either rule to both builds. Say once: "This change also ships in the TV build, so it follows both the phone and the TV rules."
 
-**If the file runs only on phones and tablets,** do not apply this skill to it. Say once: "This code runs on phones and tablets. The a11y-context-android-compose-* skills cover it; this skill covers TV only."
+**If the file runs only on phones and tablets,** do not apply this skill to it. Say once: "This code runs on phones and tablets. The a11y-context-android-compose-<http|local|mcp|rag> skills cover it; this skill covers TV only."
 
 ---
 
@@ -57,7 +57,7 @@ For each selected pattern, read the local file at `{source.path}` from its catal
 
 Read `global_rules.md` on every TV UI task. It holds the TV Foundations. Its first rule, `tv.phone-foundations`, names which `android/compose` Foundations rules still hold on a TV, which apply in a changed form, and which a TV rule replaces. Those phone rules are in `compose_global_rules.md`; read it as well, and apply each `global.*` rule the way `tv.phone-foundations` says.
 
-**Apply every rule that bears on the code you write.** Do not pre-filter which rules to read: a rule that does not apply excludes itself. Where a TV rule and a phone rule conflict, the TV rule wins; each TV rule names the phone rule it replaces.
+**Apply every rule that bears on the code you write.** Do not pre-filter which rules to read: a rule that does not apply excludes itself. In code that runs only on a TV, where a TV rule and a phone rule conflict, the TV rule wins; a TV rule that replaces a phone rule names it. In a shared module, combine them as the Scope check says instead.
 
 `scope` exists for one job, and it is the opposite of filtering. It tells you **what not to go and repair in code you were not asked to change.** The buckets are a structural scale, identical on every stack:
 
@@ -82,7 +82,7 @@ Apply all Must Haves from the rules and patterns that bear on the code, and resp
 ## Retrieval Parameters
 
 - The bundled corpus is `android/compose-tv`: the TV Foundations in `global_rules.md`, the phone Foundations they keep in `compose_global_rules.md`, and the TV component catalog in `patterns.json`.
-- This skill covers Jetpack Compose on a TV only. If the user is writing for a phone or tablet, say that the `a11y-context-android-compose-*` skills cover it. If they are writing for another stack, say which skill covers it (`a11y-context-web-react-*`, `a11y-context-ios-swiftui-*`). Do not adapt a rule across stacks.
+- This skill covers Jetpack Compose on a TV only. If the user is writing for a phone or tablet, say that the `a11y-context-android-compose-<http|local|mcp|rag>` skills cover it. If they are writing for another stack, say which skill covers it (`a11y-context-web-react-*`, `a11y-context-ios-swiftui-*`). Do not adapt a rule across stacks.
 - If `global_rules.md` or `compose_global_rules.md` is missing from the skill folder, report it and stop. The bundle is incomplete, and guessing at the rules is worse than saying so.
 
 ---
