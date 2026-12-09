@@ -27,9 +27,9 @@ This corpus covers Android phones and tablets. It does not cover Android TV, Goo
 - It lives in a module or source set that exists for the TV build, such as `compose-tv`, `ui-tv`, `app-tv`, `firetv`, or a `tv` source set. A phone feature named for live TV or a TV guide is not a TV module.
 - The request names Android TV, Google TV, Fire TV, a TV screen, a remote, or the D-pad.
 
-**If the file targets TV,** do not retrieve or apply patterns to it. Do the work using the codebase's existing TV accessibility conventions, and say once: "This code targets Android TV or Fire TV. The A11y Context Compose corpus covers phones and tablets only, so I followed the codebase's existing TV accessibility conventions and did not apply phone patterns here."
+**If the file targets TV,** do not apply this skill's patterns to it. Use the `a11y-context-android-compose-tv-*` skill for that file instead. If no TV skill is installed, do the work using the codebase's existing TV accessibility conventions, and say once: "This code targets Android TV or Fire TV. This skill covers phones and tablets, and no A11y Context TV skill is installed, so I followed the codebase's existing TV accessibility conventions here."
 
-**If the file is in a shared module that the TV build also uses,** apply patterns as usual and add one line: "This change also ships in the TV build and was not checked against TV behavior."
+**If the file is in a shared module that the TV build also uses,** apply patterns as usual. If an `a11y-context-android-compose-tv-*` skill is installed, combine its TV rules with these as its TV Foundations say for shared modules. Otherwise add one line: "This change also ships in the TV build and was not checked against TV behavior."
 
 **Otherwise,** continue with the steps below.
 
