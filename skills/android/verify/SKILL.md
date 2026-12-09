@@ -2,7 +2,7 @@
 name: a11y-context-android-verify
 description: Verify what an Android screen reader actually exposes and speaks, on a connected device or emulator. Use when checking an accessibility fix, reproducing a reported TalkBack or VoiceView bug, or when an announcement is wrong, missing, duplicated, or out of order, or a role, state, heading, or position is not read. Covers Jetpack Compose and View/XML, on phones, tablets, Android TV, Google TV, and Fire TV. Do not use for writing UI code; the a11y-context-android-compose-* skills cover that.
 user-invocable: true
-allowed-tools: Bash Read
+allowed-tools: Bash(adb:*) Read
 ---
 
 # A11y Context — Android Screen Reader Verification
@@ -13,7 +13,7 @@ Confirm on a real device or emulator what an accessibility service receives and 
 
 This skill's own files, such as `decisions-protocol.md`, are in the folder that contains this `SKILL.md`, and every path to one of them below is relative to that folder. In Claude Code, that folder is `${CLAUDE_SKILL_DIR}`.
 
-This skill verifies; it does not change code. When the result calls for a fix, write it with the authoring skill for the stack, which follows `decisions-protocol.md`.
+This skill verifies; it does not change code. When the result calls for a fix, write it with the authoring skill for the stack, which follows `decisions-protocol.md`: an `a11y-context-android-compose-*` skill for Compose on phones and tablets, and an `a11y-context-android-compose-tv-*` skill, where installed, for Compose on a TV. View/XML has no authoring skill; report the finding and follow the codebase's existing conventions.
 
 ---
 
@@ -40,7 +40,7 @@ adb shell pm has-feature android.software.leanback
 adb shell settings get secure enabled_accessibility_services
 ```
 
-- `pm has-feature android.software.leanback` returning `true` means a TV. Amazon as manufacturer means Fire TV.
+- `pm has-feature android.software.leanback` returning `true` means a TV. Amazon as the manufacturer of a TV means Fire TV. An Amazon device that is not a TV is a Fire tablet, where VoiceView is driven by touch and the reader table below does not apply.
 - In `enabled_accessibility_services`, a package containing `talkback` is TalkBack (phone and Google TV builds both). `com.amazon.logan` is Amazon VoiceView.
 - If more than one device is attached, pass `-s <serial>` to every command.
 
@@ -66,7 +66,7 @@ The view hierarchy dump shows each node as accessibility services receive it. Us
 ```bash
 adb shell rm -f /sdcard/a11y.xml
 adb shell uiautomator dump /sdcard/a11y.xml
-adb pull /sdcard/a11y.xml
+adb pull /sdcard/a11y.xml "${TMPDIR:-/tmp}/a11y.xml"
 ```
 
 - Delete the old file first. A failed dump leaves the previous file in place, and pulling it gives you a stale tree that looks valid.
@@ -74,7 +74,7 @@ adb pull /sdcard/a11y.xml
 
 What to read on each node:
 
-- `class` — the role as services see it. A Compose `Role.Button` applied only if the class is `android.widget.Button`; `android.view.View` means no role reached the platform. Compose maps `Role` to a class name only when the node has no merged children.
+- `class` — the widget class services receive. Compose maps a `Role` to a class name, such as `Role.Button` to `android.widget.Button`, only when the node has no merged children; a merged node with children shows `android.view.View` even when it has a role. TalkBack still says that role and VoiceView does not (Step 1), so `android.view.View` alone does not mean the role is missing. Confirm with the speech log.
 - `content-desc` and `text` — the label. If both are set on a merged node, the reader says both.
 - `clickable`, `focusable`, `focused` — whether the node can be activated and reached. A node meant to be activated that shows `clickable="false"` has no click action, often because `clearAndSetSemantics` sits before `clickable` in the modifier chain and wiped it.
 - `bounds` — a node with zero width or zero height cannot take accessibility focus, however correct its label is.
@@ -135,7 +135,7 @@ For the words, ask the person to listen and report the utterance word for word, 
 
 - **Phone gestures:** `adb shell input swipe` and `input tap` bypass TalkBack's gesture detection. They move the app, not the TalkBack cursor, so they cannot reproduce swipe-to-next-item or double-tap. Ask the person to perform the gesture while you clear and capture logcat around it.
 
-- **Timing bugs** — initial focus landing on the wrong node, focus jumping back, an announcement cut off: one capture rarely shows the order. Add temporary logging under a single tag at the points involved (composition, focus request, focus change, data arrival), rebuild, and read the timeline with `adb logcat -d -s <TAG>`. Remove the logging before the fix is reviewed.
+- **Timing bugs** — initial focus landing on the wrong node, focus jumping back, an announcement cut off: one capture rarely shows the order. Ask the developer to add temporary logging under a single tag at the points involved (composition, focus request, focus change, data arrival) and rebuild, then read the timeline with `adb logcat -d -s <TAG>`. The logging comes out before the fix is reviewed.
 
 ---
 
