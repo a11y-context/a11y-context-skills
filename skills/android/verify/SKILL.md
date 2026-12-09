@@ -50,7 +50,7 @@ Then set your expectations by reader, because the same app code is spoken differ
 |---|---|---|---|
 | Moves by | Swipe gestures; accessibility focus is separate from input focus | D-pad input focus | D-pad input focus |
 | Reaches non-focusable text and headings | Yes | No | No |
-| Writes speech to logcat | Yes, at VERBOSE (Step 3) | Yes, at VERBOSE (Step 3) | No |
+| Writes speech to logcat | Yes, at VERBOSE (Step 3) | Yes, at VERBOSE (Step 3) | No; only a per-utterance line from the speech engine (Step 3) |
 | Reads `stateDescription` | Yes | Yes | Not below API 30; untested on API 30+ |
 | Reads `paneTitle` | Yes | Yes | No |
 | Says the role of a merged node that still has children | Yes | Yes | No, and drops the activation hint too |
@@ -107,7 +107,19 @@ adb logcat -d | grep -E "action=SPEAK|AutoScroll|TYPE_VIEW_SCROLLED|TYPE_VIEW_FO
 
 ### VoiceView
 
-VoiceView does not log what it speaks. Ask the person to listen and report the utterance word for word, and use the dump from Step 2 to confirm the label VoiceView is reading from. When a label is correct in the dump and wrong in VoiceView's speech, check the reader differences in Step 1 before suspecting the app.
+VoiceView does not log what it speaks. On Fire OS 6 (API 25) at default settings, the VoiceView process (`com.amazon.logan`) writes nothing to logcat during navigation, even at VERBOSE. Fire OS 7 and 8 have not been checked.
+
+The speech engine does log that it spoke, without the text. Each utterance produces one line from the engine, which on Fire TV is IVONA:
+
+```bash
+adb logcat -c
+# perform exactly one interaction (Step 4)
+adb logcat -d | grep 'onSynthesizeText ('
+```
+
+Use the count of these lines and their timestamps to detect repeated, extra, or interrupted speech. They cannot tell you what was said.
+
+For the words, ask the person to listen and report the utterance word for word, and use the dump from Step 2 to confirm the label VoiceView is reading from. When a label is correct in the dump and wrong in VoiceView's speech, check the reader differences in Step 1 before suspecting the app.
 
 ---
 
